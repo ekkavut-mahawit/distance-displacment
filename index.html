@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>Distance vs Displacement Game</title>
+<style>
+body{font-family:Tahoma,sans-serif;text-align:center;background:#f4f7fb}
+canvas{border:2px solid #333;background:white}
+input{width:80px;font-size:18px}
+button{padding:8px 15px;margin:5px}
+#stars{font-size:32px;color:gold}
+#info{font-size:20px;margin:10px}
+</style>
+</head>
+<body>
+<h2>เกมระยะทางและการกระจัด</h2>
+<div style="margin:10px;">
+ชื่อ-สกุล
+<input id="studentName" style="width:220px">
+
+ชั้น
+<input id="studentClass" style="width:80px">
+
+เลขที่
+<input id="studentNo" style="width:60px">
+</div>
+<div id="stars">☆☆☆☆☆</div>
+<div id="info"></div>
+<canvas id="cv" width="700" height="500"></canvas><br><br>
+
+ระยะทาง <input id="distance"> m
+การกระจัด <input id="displacement"> m
+<br><br>
+<button onclick="check()">ตรวจคำตอบ</button>
+<button onclick="newQuestion()">ข้ามข้อ</button>
+
+<div id="result"></div>
+
+<script>
+const cv=document.getElementById("cv");
+const ctx=cv.getContext("2d");
+
+let score=0;
+let questionNo=0;
+let ansDistance=0;
+let ansDisp=0;
+
+function drawGrid(){
+ ctx.clearRect(0,0,cv.width,cv.height);
+ for(let x=0;x<cv.width;x+=40){
+   ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,cv.height);ctx.strokeStyle="#ddd";ctx.stroke();
+ }
+ for(let y=0;y<cv.height;y+=40){
+   ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(cv.width,y);ctx.strokeStyle="#ddd";ctx.stroke();
+ }
+}
+
+function newQuestion(){
+ drawGrid();
+
+ let x=8,y=6;
+ let px=x,py=y;
+
+let steps=[];
+let points=[[x,y]];
+ let total=0;
+
+ ctx.strokeStyle="red";
+ ctx.lineWidth=3;
+ ctx.beginPath();
+ ctx.moveTo(x*40,y*40);
+
+ let n=2+Math.floor(Math.random()*3);
+
+ for(let i=0;i<n;i++){
+   let dir=Math.floor(Math.random()*4);
+   let len=2+Math.floor(Math.random()*5);
+
+   let nx=x;
+let ny=y;
+
+if(dir==0) nx+=len;
+if(dir==1) nx-=len;
+if(dir==2) ny-=len;
+if(dir==3) ny+=len;
+
+if(nx<1 || nx>16 || ny<1 || ny>11){
+    i--;
+    continue;
+}
+
+x=nx;
+y=ny;
+
+   steps.push([dir,len]);
+   points.push([x,y]);
+   total+=len;
+
+   ctx.lineTo(x*40,y*40);
+ }
+
+ ctx.stroke();
+
+ ctx.fillStyle="green";
+ ctx.beginPath();
+ ctx.arc(px*40,py*40,8,0,Math.PI*2);
+ ctx.fill();
+ let labels="ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+
+points.forEach((p,i)=>{
+    ctx.fillStyle="black";
+    ctx.beginPath();
+    ctx.arc(p[0]*40,p[1]*40,6,0,Math.PI*2);
+    ctx.fill();
+
+    ctx.fillText(
+        labels[i],
+        p[0]*40+10,
+        p[1]*40-5
+    );
+});
+
+ ctx.strokeStyle="blue";
+ ctx.lineWidth=2;
+ ctx.beginPath();
+ ctx.moveTo(px*40,py*40);
+ ctx.lineTo(x*40,y*40);
+ ctx.stroke();
+
+ ansDistance=total;
+ ansDisp=Math.round(Math.sqrt((x-px)**2+(y-py)**2)*10)/10;
+
+ let text="เดิน: ";
+ steps.forEach(s=>{
+   let d=["→","←","↑","↓"][s[0]];
+   text+=d+s[1]+" m  ";
+ });
+
+ document.getElementById("info").innerHTML=
+ "ข้อ "+(questionNo+1)+"/5<br>"+text;
+
+ document.getElementById("distance").value="";
+ document.getElementById("displacement").value="";
+ document.getElementById("result").innerHTML="";
+}
+
+function check(){
+ let d=parseFloat(document.getElementById("distance").value);
+ let s=parseFloat(document.getElementById("displacement").value);
+
+ if(d===ansDistance && Math.abs(s-ansDisp)<0.11){
+   score++;
+   document.getElementById("result").innerHTML="✅ ถูกต้อง";
+   document.getElementById("stars").innerHTML=
+      "⭐".repeat(score)+"☆".repeat(5-score);
+
+   questionNo++;
+
+   if(questionNo>=5){
+   let name=
+document.getElementById("studentName").value;
+
+let room=
+document.getElementById("studentClass").value;
+
+let no=
+document.getElementById("studentNo").value;
+      document.getElementById("result").innerHTML=
+      "<h2>จบเกม</h2>" +
+"<p>ชื่อ: "+name+
+" ชั้น: "+room+
+" เลขที่: "+no+"</p>" +
+"<h3>ได้ "+score+"/5 ดาว</h3>";
+      return;
+   }
+
+   setTimeout(newQuestion,1200);
+ }else{
+   document.getElementById("result").innerHTML=
+   "❌ ลองใหม่";
+ }
+}
+
+newQuestion();
+</script>
+</body>
+</html>
